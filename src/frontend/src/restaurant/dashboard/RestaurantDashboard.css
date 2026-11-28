@@ -14,3 +14,66 @@
         font-weight: 600;
     }
 }
+
+.menu-editor-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgb(0 0 0 / 55%);
+}
+
+.menu-editor-dialog {
+    width: min(100%, 440px);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 24px;
+    border: 1px solid var(--border-color-subtle);
+    border-radius: var(--radius-card);
+    background: var(--secondary-light);
+    box-shadow: var(--box-shadow);
+
+    h2 {
+        margin: 0;
+    }
+
+    label {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-weight: 600;
+    }
+
+    input {
+        min-height: 42px;
+        padding: 8px 10px;
+        border: 1px solid var(--border-color-subtle);
+        border-radius: 8px;
+        font: inherit;
+    }
+}
+
+.menu-editor-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    button {
+        min-height: 40px;
+        padding: 0 16px;
+        border: 1px solid var(--border-contrast-color);
+        border-radius: var(--radius-pill);
+        background: var(--primary-color);
+        color: var(--text-color);
+        font: inherit;
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: wait;
+        opacity: 0.65;
+    }
+}

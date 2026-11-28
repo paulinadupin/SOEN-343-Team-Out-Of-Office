@@ -1,11 +1,13 @@
 import OrderItem from "./OrderItem";
 import "./Order.css";
+import { useState } from "react";
 
 function displayStatus(status) {
     return status.replace(/_/g, " ").toLowerCase().replace(/^\w/, (letter) => letter.toUpperCase());
 }
 
 function Order({ order, onAction }) {
+    const [rejectionReason, setRejectionReason] = useState("");
     function runAction(action, reason) {
         onAction(order.id, action, reason);
     }
@@ -46,7 +48,20 @@ function Order({ order, onAction }) {
             {order.status === "PLACED" && (
                 <div className="order-actions">
                     <button className="order-button order-button--primary" onClick={() => runAction("accept")}>Accept order</button>
-                    <button className="order-button order-button--secondary" onClick={() => runAction("reject", "Rejected by restaurant")}>Reject</button>
+                    <label>
+                        Rejection reason
+                        <input
+                            value={rejectionReason}
+                            onChange={(event) => setRejectionReason(event.target.value)}
+                            maxLength={300}
+                            required
+                        />
+                    </label>
+                    <button
+                        className="order-button order-button--secondary"
+                        disabled={!rejectionReason.trim()}
+                        onClick={() => runAction("reject", rejectionReason.trim())}
+                    >Reject</button>
                 </div>
             )}
             {order.status === "ACCEPTED" && (

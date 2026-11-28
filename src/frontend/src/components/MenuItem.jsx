@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { useAuth } from '../app/AuthContext'
 import { useCart } from '../app/useCart'
 
-function MenuItem({ itemId, restaurantId, name, price, description, status, image}) {
+function MenuItem({ itemId, restaurantId, name, price, description, status, image, canManage = false, onModify, onToggleAvailability }) {
     const {user} = useAuth();
     const { addItem } = useCart();
     const [added, setAdded] = useState(false);
@@ -31,7 +31,7 @@ function MenuItem({ itemId, restaurantId, name, price, description, status, imag
             <img src={image} alt={name} className="img"></img>
             <div className="content">
                 <h2 className="title">{name}</h2>
-                <p className="description">{isSoldOut ? 'Sold out' : itemStatus}</p>
+                <p className="description">{isSoldOut ? 'Sold out' : 'Available'}</p>
                 <p className="price">${price}</p>
             </div>
             {user && user.accountType === 'CUSTOMER' && (
@@ -44,6 +44,23 @@ function MenuItem({ itemId, restaurantId, name, price, description, status, imag
                >
                    +
                </button>
+            )}
+            {canManage && (
+                <div className="menu-item-management">
+                    <button type="button" className="menu-item-modify" onClick={onModify}>
+                        Modify
+                    </button>
+                    <button
+                        type="button"
+                        className="menu-item-availability"
+                        role="switch"
+                        aria-checked={!isSoldOut}
+                        onClick={onToggleAvailability}
+                    >
+                        <span className="availability-switch" aria-hidden="true"><span /></span>
+                        {isSoldOut ? 'Sold out' : 'Available'}
+                    </button>
+                </div>
             )}
             {added && createPortal(
                 <span className="cart-feedback" role="status">Added to cart</span>,
