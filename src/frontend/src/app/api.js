@@ -91,6 +91,14 @@ export async function getRestaurantOrders() {
   return request("/api/orders/restaurant");
 }
 
+export async function getCustomerOrders() {
+  return request("/api/orders/customer");
+}
+
+export async function getOrderHistory() {
+  return request("/api/orders/history");
+}
+
 export async function getRestaurantMap() {
   return request("/api/map/restaurant");
 }

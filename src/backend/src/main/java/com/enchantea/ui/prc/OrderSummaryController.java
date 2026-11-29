@@ -53,7 +53,7 @@ public class OrderSummaryController {
         }
         return new ChargeView(
                 charge.subtotal(), charge.deliveryFee(), charge.serviceFee(),
-                charge.smallOrderSurcharge(), charge.total());
+                charge.smallOrderSurcharge(), charge.discount(), charge.total());
     }
 
     public record ChargeView(
@@ -61,6 +61,7 @@ public class OrderSummaryController {
             double deliveryFee,
             double serviceFee,
             double smallOrderSurcharge,
+            double discount,
             double total) { }
 
     public record OrderSummaryView(

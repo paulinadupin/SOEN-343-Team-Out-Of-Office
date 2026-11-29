@@ -162,6 +162,11 @@ public class OrderApplicationService {
         return ORDERS.findByRestaurantId(restaurantId);
     }
 
+    @Transactional(readOnly = true)
+    public List<Order> ordersForCustomer(Long customerId) {
+        return ORDERS.findByCustomerId(customerId);
+    }
+
     public int preparationQueueSize(Long restaurantId) {
         return PREPARATION_QUEUES.size(restaurantId);
     }
