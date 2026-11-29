@@ -201,8 +201,8 @@ class AuthControllerTests {
     private void register(String username) throws Exception {
         mockMvc.perform(post("/api/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\":\"%s\",\"password\":\"password123\",\"accountType\":\"OPERATOR\","
-                        + "\"operatorRegistrationPassword\":\"smoothoperator!\"}"
+                .content(("{\"username\":\"%s\",\"password\":\"password123\",\"accountType\":\"OPERATOR\","
+                        + "\"operatorRegistrationPassword\":\"smoothoperator!\"}")
                         .formatted(username)));
     }
 
