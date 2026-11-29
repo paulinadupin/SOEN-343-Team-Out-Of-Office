@@ -3,20 +3,19 @@ import { formatRestaurantStatus } from '../app/formatRestaurantStatus';
 import { reverseGeocode } from '../app/api';
 import { useEffect, useState } from 'react';
 
-function RestaurantHeader({ name, position, status }) {
+function RestaurantHeader({ name, position, status, onTogglePause, pauseDisabled = false }) {
   const [geocodedAddress, setGeocodedAddress] = useState(null);
   const positionKey = position ? `${position.lat}:${position.lng}` : null;
   const address = geocodedAddress?.key === positionKey
     ? geocodedAddress.value
     : null;
-
-function RestaurantHeader({name, address, status, onTogglePause, pauseDisabled = false}) {
   const statusLabel = formatRestaurantStatus(status);
 
   useEffect(() => {
     let current = true;
 
     if (!position) {
+      setGeocodedAddress(null);
       return () => {
         current = false;
       };
@@ -45,26 +44,25 @@ function RestaurantHeader({name, address, status, onTogglePause, pauseDisabled =
           : 'Location unavailable'}
       </p>
       <div className={`status ${statusLabel}`}>
-        <svg width="19" height="19">
-          <circle cx="8" cy="8" r="6"/>
+        <svg width="19" height="19" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" />
         </svg>
         {statusLabel}
-        </div>
-        {onTogglePause && (
-          <button
-            type="button"
-            className="restaurant-pause-toggle"
-            role="switch"
-            aria-label="Restaurant accepting orders"
-            aria-checked={status === 'OPEN'}
-            disabled={pauseDisabled}
-            onClick={onTogglePause}
-          >
-            <span className="restaurant-toggle-track" aria-hidden="true"><span /></span>
-            {status === 'OPEN' ? 'Accepting orders' : status === 'PAUSED' ? 'Paused' : 'Closed'}
-          </button>
-        )}
       </div>
+      {onTogglePause && (
+        <button
+          type="button"
+          className="restaurant-pause-toggle"
+          role="switch"
+          aria-label="Restaurant accepting orders"
+          aria-checked={status === 'OPEN'}
+          disabled={pauseDisabled}
+          onClick={onTogglePause}
+        >
+          <span className="restaurant-toggle-track" aria-hidden="true"><span /></span>
+          {status === 'OPEN' ? 'Accepting orders' : status === 'PAUSED' ? 'Paused' : 'Closed'}
+        </button>
+      )}
     </div>
   );
 }
