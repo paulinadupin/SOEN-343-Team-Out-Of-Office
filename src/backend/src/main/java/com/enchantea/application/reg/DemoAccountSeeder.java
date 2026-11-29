@@ -22,6 +22,7 @@ public class DemoAccountSeeder implements ApplicationRunner {
     private final String RESTAURANT_USERNAME;
     private final String COURIER_USERNAME;
     private final String OPERATOR_USERNAME;
+    private final String OPERATOR_REGISTRATION_PASSWORD;
 
     public DemoAccountSeeder(
             AccountFacade ACCOUNT_FACADE,
@@ -30,7 +31,8 @@ public class DemoAccountSeeder implements ApplicationRunner {
             @Value("${demo.accounts.customer.username}") String CUSTOMER_USERNAME,
             @Value("${demo.accounts.restaurant.username}") String RESTAURANT_USERNAME,
             @Value("${demo.accounts.courier.username}") String COURIER_USERNAME,
-            @Value("${demo.accounts.operator.username}") String OPERATOR_USERNAME) {
+            @Value("${demo.accounts.operator.username}") String OPERATOR_USERNAME,
+            @Value("${operator.registration-password}") String OPERATOR_REGISTRATION_PASSWORD) {
         this.ACCOUNT_FACADE = ACCOUNT_FACADE;
         this.USERS = USERS;
         this.PASSWORD = PASSWORD;
@@ -38,6 +40,7 @@ public class DemoAccountSeeder implements ApplicationRunner {
         this.RESTAURANT_USERNAME = RESTAURANT_USERNAME;
         this.COURIER_USERNAME = COURIER_USERNAME;
         this.OPERATOR_USERNAME = OPERATOR_USERNAME;
+        this.OPERATOR_REGISTRATION_PASSWORD = OPERATOR_REGISTRATION_PASSWORD;
     }
 
     @Override
@@ -66,13 +69,15 @@ public class DemoAccountSeeder implements ApplicationRunner {
                 null,
                 new Location(45.5017, -73.5673)));
 
-        seed(new RegisterRequest(
+        RegisterRequest operatorRequest = new RegisterRequest(
                 OPERATOR_USERNAME,
                 PASSWORD,
                 AccountType.OPERATOR,
                 null,
                 null,
-                null));
+                null);
+        operatorRequest.setOperatorRegistrationPassword(OPERATOR_REGISTRATION_PASSWORD);
+        seed(operatorRequest);
     }
 
     private void seed(RegisterRequest request) {

@@ -27,6 +27,9 @@ class DemoAccountSeederTests {
     private DemoAccountSeeder seeder;
 
     @Autowired
+    private AccountFacade accountFacade;
+
+    @Autowired
     private UserRepository users;
 
     @BeforeEach
@@ -53,5 +56,14 @@ class DemoAccountSeederTests {
         seeder.run(new DefaultApplicationArguments());
 
         assertEquals(4, users.findAll().size());
+    }
+
+    @Test
+    void seededOperatorCanLogInWithDemoCredentials() {
+        seeder.run(new DefaultApplicationArguments());
+
+        User operator = accountFacade.authenticate(new LoginRequest("operator", "pass1234"));
+
+        assertEquals(AccountType.OPERATOR, operator.getAccountType());
     }
 }
