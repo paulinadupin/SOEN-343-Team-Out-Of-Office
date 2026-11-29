@@ -4,6 +4,8 @@ import com.enchantea.application.reg.AccountFacade;
 import com.enchantea.application.ord.OrderApplicationService;
 import com.enchantea.application.ord.OrderCommands;
 import com.enchantea.application.ord.contracts.CurrentUser;
+import com.enchantea.application.prc.OrderSummary;
+import com.enchantea.application.prc.OrderSummaryService;
 import com.enchantea.domain.ord.Order;
 import com.enchantea.domain.ord.OrderStatus;
 import com.enchantea.domain.prc.Charge;
@@ -12,6 +14,7 @@ import com.enchantea.domain.reg.Restaurant;
 import com.enchantea.domain.reg.User;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,12 +26,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
+    private static final Set<OrderStatus> CLOSED_STATUSES = Set.of(
+            OrderStatus.DELIVERED, OrderStatus.REFUNDED,
+            OrderStatus.REJECTED, OrderStatus.CANCELLED);
+
     private final OrderApplicationService SERVICE;
     private final AccountFacade ACCOUNT_FACADE;
+    private final OrderSummaryService SUMMARIES;
 
-    public OrderController(OrderApplicationService SERVICE, AccountFacade ACCOUNT_FACADE) {
+    public OrderController(
+            OrderApplicationService SERVICE,
+            AccountFacade ACCOUNT_FACADE,
+            OrderSummaryService SUMMARIES) {
         this.SERVICE = SERVICE;
         this.ACCOUNT_FACADE = ACCOUNT_FACADE;
+        this.SUMMARIES = SUMMARIES;
     }
 
     @PostMapping
@@ -154,6 +166,19 @@ public class OrderController {
                 .map(OrderController::toView).toList();
     }
 
+    @GetMapping("/customer")
+    public List<CustomerOrderView> customerOrders(HttpServletRequest servletRequest) {
+        CurrentUser user = currentUser(servletRequest);
+        if (user.role() != AccountType.CUSTOMER) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "Customer account required");
+        }
+        return SERVICE.ordersForCustomer(user.id()).stream()
+                .filter(order -> !CLOSED_STATUSES.contains(order.status()))
+                .map(this::toCustomerOrderView)
+                .toList();
+    }
+
     @GetMapping("/restaurant")
     public List<OrderView> restaurantOrders(HttpServletRequest servletRequest) {
         CurrentUser user = currentUser(servletRequest);
@@ -224,6 +249,13 @@ public class OrderController {
                 order.rejectionReason(), toChargeView(order.charge()));
     }
 
+    private CustomerOrderView toCustomerOrderView(Order order) {
+        OrderSummary summary = SUMMARIES.build(order);
+        return new CustomerOrderView(
+                summary.orderId(), summary.restaurantName(), summary.lines(),
+                summary.finalStatus(), summary.placedAt(), toChargeView(summary.charge()));
+    }
+
     private static ChargeView toChargeView(Charge charge) {
         if (charge == null) {
             return null;
@@ -260,5 +292,13 @@ public class OrderController {
             Instant placedAt,
             Instant closedAt,
             String rejectionReason,
+            ChargeView charge) { }
+
+    public record CustomerOrderView(
+            String id,
+            String restaurantName,
+            List<OrderSummary.Line> lines,
+            OrderStatus status,
+            Instant placedAt,
             ChargeView charge) { }
 }
