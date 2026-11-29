@@ -52,9 +52,7 @@ function CustomerDashboard() {
                     <RestaurantProfile
                         key={restaurant.userId}
                         name={restaurant.name}
-                        address={restaurant.position
-                            ? `${restaurant.position.lat}, ${restaurant.position.lng}`
-                            : 'Location unavailable'}
+                        position={restaurant.position}
                         status={restaurant.status}
                         onClick={() => navigate(`/restaurants/${restaurant.userId}`)}
                     />
