@@ -56,8 +56,7 @@ class AccountFacadeTests {
                 null, new Location(45.6, -73.7)));
         AccountResponse courier = accountFacade.register(new RegisterRequest(
                 "courier", "password123", AccountType.COURIER, null, null, new Location(45.4, -73.5)));
-        AccountResponse operator = accountFacade.register(new RegisterRequest(
-                "operator", "password123", AccountType.OPERATOR, null, null, null));
+        AccountResponse operator = accountFacade.register(operatorRequest("operator"));
 
         assertTrue(customer.getUserId() < restaurant.getUserId());
         assertTrue(restaurant.getUserId() < courier.getUserId());
@@ -74,8 +73,7 @@ class AccountFacadeTests {
 
     @Test
     void storesOnlyPasswordHashAndAuthenticatesCorrectPassword() {
-        AccountResponse created = accountFacade.register(new RegisterRequest(
-                "casey", "password123", AccountType.OPERATOR, null, null, null));
+        AccountResponse created = accountFacade.register(operatorRequest("casey"));
         User stored = users.findById(created.getUserId()).orElseThrow();
         User authenticated = accountFacade.authenticate(new LoginRequest("casey", "password123"));
 
@@ -86,8 +84,7 @@ class AccountFacadeTests {
 
     @Test
     void requiresExistingUserInSessionToBeLoggedIn() {
-        AccountResponse created = accountFacade.register(new RegisterRequest(
-                "session-user", "password123", AccountType.OPERATOR, null, null, null));
+        AccountResponse created = accountFacade.register(operatorRequest("session-user"));
         MockHttpSession session = new MockHttpSession();
         session.setAttribute("userId", created.getUserId());
 
@@ -114,8 +111,7 @@ class AccountFacadeTests {
 
     @Test
     void rejectsDuplicateUsername() {
-        RegisterRequest request = new RegisterRequest(
-                "same-name", "password123", AccountType.OPERATOR, null, null, null);
+        RegisterRequest request = operatorRequest("same-name");
         accountFacade.register(request);
 
         ResponseStatusException exception = assertThrows(
@@ -139,7 +135,10 @@ class AccountFacadeTests {
         when(orderApplicationService.preparationQueueSize(42L)).thenReturn(3);
 
         AccountFacade facade = new AccountFacade(
-                userRepository, mock(PasswordEncoder.class), orderApplicationService);
+                userRepository,
+                mock(PasswordEncoder.class),
+                orderApplicationService,
+                "smoothoperator!");
         RestaurantResponse response = facade.updateRestaurantStatus(42L, RestaurantStatus.OPEN);
 
         assertEquals(RestaurantStatus.OPEN, response.getStatus());
@@ -155,5 +154,12 @@ class AccountFacadeTests {
                 ResponseStatusException.class, () -> accountFacade.register(request));
 
         assertEquals(400, exception.getStatusCode().value());
+    }
+
+    private RegisterRequest operatorRequest(String username) {
+        RegisterRequest request = new RegisterRequest(
+                username, "password123", AccountType.OPERATOR, null, null, null);
+        request.setOperatorRegistrationPassword("smoothoperator!");
+        return request;
     }
 }

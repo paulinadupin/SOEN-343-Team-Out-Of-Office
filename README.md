@@ -69,9 +69,7 @@ should use `credentials: "include"` so the session cookie is sent; the backend
 allows the Vite origin `http://localhost:5173` by default. Set
 `APP_CORS_ALLOWED_ORIGIN` to change it.
 
-For now, operator self-registration is enabled to support the requested account types;
-should be restricted later to an administrator or invitation flow before exposing registration
-to the public.
+An operator account can only be created using a special password.
 
 ## Run the frontend
 
