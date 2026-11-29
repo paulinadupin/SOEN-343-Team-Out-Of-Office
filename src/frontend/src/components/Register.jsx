@@ -51,6 +51,12 @@ const accountFields = {
     OPERATOR: [
         { name: 'username', label: 'Username', type: 'text', placeholder: 'Username' },
         { name: 'password', label: 'Password', type: 'password', placeholder: 'Password' },
+        {
+            name: 'operatorRegistrationPassword',
+            label: 'Operator Registration Password',
+            type: 'password',
+            placeholder: 'Operator registration password',
+        },
     ],
 }
 
@@ -71,6 +77,10 @@ function Register() {
             accountType,
             username: formData.get('username'),
             password: formData.get('password'),
+        }
+
+        if (accountType === 'OPERATOR') {
+            account.operatorRegistrationPassword = formData.get('operatorRegistrationPassword')
         }
 
         if (accountType === 'CUSTOMER') {

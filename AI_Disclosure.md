@@ -34,4 +34,4 @@ For general cleanup, AI was used to help clean the styling of the app, making it
 AI was also used to fix a window-resizing layout bug, add missing keyboard-focus states, redesign the Login/Register pages and debug console into cleaner card-based UI, and diagnose a CORS/port-conflict issue between the local dev servers and stale Docker containers.
 
 ## Enhancements
-AI was used to add all of the missing restaurant behaviour (modifying menu, pause/open restaurant, mark items as sold out, giving a reason for rejecting an order)
+AI was used to add all of the missing restaurant behaviour (modifying menu, pause/open restaurant, mark items as sold out, giving a reason for rejecting an order, adding a password to be able to create an operator account)

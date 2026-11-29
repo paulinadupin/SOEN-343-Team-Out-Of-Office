@@ -25,6 +25,7 @@ public class RegisterRequest {
     private Location position;
     private RestaurantStatus restaurantStatus;
     private CourierStatus courierStatus;
+    private String operatorRegistrationPassword;
 
     // Spring uses this constructor when it turns the JSON request into a Java object.
     public RegisterRequest() {
@@ -107,6 +108,14 @@ public class RegisterRequest {
 
     public void setCourierStatus(CourierStatus courierStatus) {
         this.courierStatus = courierStatus;
+    }
+
+    public String getOperatorRegistrationPassword() {
+        return operatorRegistrationPassword;
+    }
+
+    public void setOperatorRegistrationPassword(String operatorRegistrationPassword) {
+        this.operatorRegistrationPassword = operatorRegistrationPassword;
     }
 
 }

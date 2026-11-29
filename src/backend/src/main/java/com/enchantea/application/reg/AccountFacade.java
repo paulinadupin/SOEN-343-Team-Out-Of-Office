@@ -1,5 +1,6 @@
 package com.enchantea.application.reg;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -35,18 +36,22 @@ public class AccountFacade {
     private final UserRepository USERS;
     private final PasswordEncoder PASSWORD_ENCODER;
     private final OrderApplicationService ORDER_APPLICATION_SERVICE;
+    private final String OPERATOR_REGISTRATION_PASSWORD;
 
     public AccountFacade(
             UserRepository USERS,
             PasswordEncoder PASSWORD_ENCODER,
-            OrderApplicationService ORDER_APPLICATION_SERVICE) {
+            OrderApplicationService ORDER_APPLICATION_SERVICE,
+            @Value("${operator.registration-password}") String OPERATOR_REGISTRATION_PASSWORD) {
         this.USERS = USERS;
         this.PASSWORD_ENCODER = PASSWORD_ENCODER;
         this.ORDER_APPLICATION_SERVICE = ORDER_APPLICATION_SERVICE;
+        this.OPERATOR_REGISTRATION_PASSWORD = OPERATOR_REGISTRATION_PASSWORD;
     }
 
     @Transactional
     public AccountResponse register(RegisterRequest request) {
+        requireOperatorRegistrationPassword(request);
         if (USERS.existsByUsername(request.getUsername())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is already registered");
         }
@@ -181,6 +186,14 @@ public class AccountFacade {
                 return new Operator(username, passwordHash);
             default:
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unknown account type");
+        }
+    }
+
+    private void requireOperatorRegistrationPassword(RegisterRequest request) {
+        if (request.getAccountType() == AccountType.OPERATOR
+                && !OPERATOR_REGISTRATION_PASSWORD.equals(request.getOperatorRegistrationPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Valid operator registration password required");
         }
     }
 
