@@ -140,14 +140,18 @@ public class OrderController {
 
     @GetMapping("/{id}")
     public OrderView get(@PathVariable String id, HttpServletRequest servletRequest) {
-        currentUser(servletRequest);
-        return toView(SERVICE.get(id));
+        CurrentUser user = currentUser(servletRequest);
+        Order order = SERVICE.get(id);
+        requireCanViewOrder(user, order);
+        return toView(order);
     }
 
     @GetMapping
     public List<OrderView> all(HttpServletRequest servletRequest) {
-        currentUser(servletRequest);
-        return SERVICE.allOrders().stream().map(OrderController::toView).toList();
+        CurrentUser user = currentUser(servletRequest);
+        return SERVICE.allOrders().stream()
+                .filter(order -> canViewOrder(user, order))
+                .map(OrderController::toView).toList();
     }
 
     @GetMapping("/restaurant")
@@ -181,6 +185,22 @@ public class OrderController {
             throw new org.springframework.web.server.ResponseStatusException(
                     org.springframework.http.HttpStatus.FORBIDDEN, "Operator account required");
         }
+    }
+
+    private void requireCanViewOrder(CurrentUser user, Order order) {
+        if (!canViewOrder(user, order)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "This order is not available to this account");
+        }
+    }
+
+    private boolean canViewOrder(CurrentUser user, Order order) {
+        return switch (user.role()) {
+            case OPERATOR -> true;
+            case RESTAURANT -> user.restaurantId() != null && user.restaurantId().equals(order.restaurantId());
+            case CUSTOMER -> user.id().equals(order.customerId());
+            case COURIER -> user.id().equals(order.courierId());
+        };
     }
 
     private CurrentUser currentUser(HttpServletRequest servletRequest) {
