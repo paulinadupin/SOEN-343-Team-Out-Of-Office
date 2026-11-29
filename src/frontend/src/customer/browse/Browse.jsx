@@ -3,7 +3,6 @@ import MenuItem from "../../components/MenuItem";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getRestaurantMenu, getRestaurants } from "../../app/api";
-import { formatRestaurantStatus } from "../../app/formatRestaurantStatus";
 import './Browse.css';
 
 function displayMenuStatus(status) {
@@ -45,15 +44,11 @@ function Browse() {
         return <div className="browse"><p role="alert">{error}</p></div>;
     }
 
-    const address = restaurant.position
-        ? `${restaurant.position.lat}, ${restaurant.position.lng}`
-        : 'Location unavailable';
-
     return (
         <div className="browse">
             <RestaurantHeader
                 name={restaurant.name}
-                address={address}
+                position={restaurant.position}
                 status={restaurant.status}
             />
             <h1>Menu</h1>

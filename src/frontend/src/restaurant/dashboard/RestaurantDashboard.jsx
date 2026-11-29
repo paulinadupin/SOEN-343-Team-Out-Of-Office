@@ -140,7 +140,7 @@ function RestaurantDashboard() {
                 <div>
                     <RestaurantHeader
                         name={restaurant.name}
-                        address={`${restaurant.position.lat}, ${restaurant.position.lng}`}
+                        position={restaurant.position}
                         status={restaurant.status}
                         onTogglePause={toggleRestaurantPause}
                         pauseDisabled={statusSaving}
