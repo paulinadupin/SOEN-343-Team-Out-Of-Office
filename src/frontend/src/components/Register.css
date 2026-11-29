@@ -41,9 +41,16 @@
         .option {
             flex-direction: row;
             align-items: center;
+            justify-content: flex-start;
             gap: 8px;
             font-size: var(--font-size-body);
             cursor: pointer;
+
+            input[type="radio"] {
+                flex: 0 0 auto;
+                width: auto;
+                margin: 0;
+            }
         }
     }
 
