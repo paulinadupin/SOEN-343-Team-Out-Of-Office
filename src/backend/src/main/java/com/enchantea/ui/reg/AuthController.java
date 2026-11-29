@@ -96,8 +96,9 @@ public class AuthController {
             @RequestBody RestaurantStatusRequest request,
             HttpServletRequest servletRequest) {
         User user = ACCOUNT_FACADE.requireLoggedIn(servletRequest.getSession(false));
-        if (user.getAccountType() != AccountType.OPERATOR) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Operator account required");
+        if (user.getAccountType() != AccountType.OPERATOR
+                && !(user.getAccountType() == AccountType.RESTAURANT && user.getUserId().equals(restaurantId))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Restaurant owner or operator account required");
         }
         if (request.status() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Restaurant status is required");

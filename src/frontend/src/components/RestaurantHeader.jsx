@@ -9,6 +9,8 @@ function RestaurantHeader({ name, position, status }) {
   const address = geocodedAddress?.key === positionKey
     ? geocodedAddress.value
     : null;
+
+function RestaurantHeader({name, address, status, onTogglePause, pauseDisabled = false}) {
   const statusLabel = formatRestaurantStatus(status);
 
   useEffect(() => {
@@ -48,6 +50,21 @@ function RestaurantHeader({ name, position, status }) {
         </svg>
         {statusLabel}
         </div>
+        {onTogglePause && (
+          <button
+            type="button"
+            className="restaurant-pause-toggle"
+            role="switch"
+            aria-label="Restaurant accepting orders"
+            aria-checked={status === 'OPEN'}
+            disabled={pauseDisabled}
+            onClick={onTogglePause}
+          >
+            <span className="restaurant-toggle-track" aria-hidden="true"><span /></span>
+            {status === 'OPEN' ? 'Accepting orders' : status === 'PAUSED' ? 'Paused' : 'Closed'}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

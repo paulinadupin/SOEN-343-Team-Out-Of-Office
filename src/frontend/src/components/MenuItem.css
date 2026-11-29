@@ -95,6 +95,106 @@
             outline-offset: 2px;
         }
     }
+
+    .menu-item-management {
+        position: absolute;
+        right: 14px;
+        bottom: 14px;
+        left: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .menu-item-modify,
+    .menu-item-availability {
+        min-height: 42px;
+        border: 1px solid var(--border-contrast-color);
+        border-radius: var(--radius-pill);
+        background: var(--primary-color);
+        color: var(--text-color);
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .menu-item-modify {
+        padding: 0 18px;
+        font-weight: 600;
+    }
+
+    .menu-item-availability {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+    }
+
+    .availability-switch {
+        display: inline-flex;
+        align-items: center;
+        width: 34px;
+        height: 20px;
+        padding: 2px;
+        border-radius: 12px;
+        background: #6c757d;
+        transition: background-color 150ms ease;
+
+        span {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            transition: transform 150ms ease;
+        }
+    }
+
+    .menu-item-availability[aria-checked="true"] .availability-switch {
+        background: #27834b;
+
+        span {
+            transform: translateX(14px);
+        }
+    }
+
+    .menu-item-modify:focus-visible,
+    .menu-item-availability:focus-visible {
+        outline: 3px solid var(--accent-color);
+        outline-offset: 2px;
+    }
+}
+
+.menu-item-add {
+    min-height: 340px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border: 2px dashed var(--border-contrast-color);
+    border-radius: var(--radius-card);
+    background: transparent;
+    color: var(--text-color);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    span {
+        display: grid;
+        width: 58px;
+        height: 58px;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--primary-color);
+        font-size: 40px;
+        line-height: 1;
+    }
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--accent-color);
+        outline: none;
+    }
 }
 
 .cart-feedback {
