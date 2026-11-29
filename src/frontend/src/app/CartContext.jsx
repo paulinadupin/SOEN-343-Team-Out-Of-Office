@@ -28,13 +28,17 @@ export function CartProvider({ children }) {
         setItems([]);
     }
 
+    function removeItem(itemToRemove) {
+        setItems((currentItems) => currentItems.filter((item) => item !== itemToRemove));
+    }
+
     const itemCount = useMemo(
         () => items.reduce((total, item) => total + item.quantity, 0),
         [items]
     );
 
     return (
-        <CartContext.Provider value={{ items, itemCount, addItem, clearCart }}>
+        <CartContext.Provider value={{ items, itemCount, addItem, removeItem, clearCart }}>
             {children}
         </CartContext.Provider>
     );

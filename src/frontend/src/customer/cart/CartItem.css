@@ -1,6 +1,6 @@
 .cart-item {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 100px 120px;
+    grid-template-columns: minmax(0, 1fr) 64px 88px 72px;
     align-items: center;
     gap: 16px;
     width: 100%;
@@ -23,11 +23,15 @@
         font-weight: 600;
         text-align: right;
     }
+
+    .cart-item-remove {
+        justify-self: end;
+    }
 }
 
 @media (max-width: 520px) {
     .cart-item {
-        grid-template-columns: minmax(0, 1fr) 64px 90px;
+        grid-template-columns: minmax(0, 1fr) 48px 72px 64px;
         gap: 8px;
         padding: 14px 4px;
     }
