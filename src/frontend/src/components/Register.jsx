@@ -41,7 +41,10 @@ const accountFields = {
             name: 'status',
             label: 'Status',
             type: 'select',
-            options: ['OFFLINE', 'IDLE', 'ASSIGNED', 'CARRYING'],
+            options: [
+                { value: 'OFFLINE', label: 'Offline' },
+                { value: 'IDLE', label: 'Idle' },
+            ],
         },
         { name: 'position', label: 'Position', type: 'text', placeholder: 'Latitude, Longitude' },
     ],
