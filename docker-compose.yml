@@ -3,9 +3,14 @@ services:
     build: ./src/backend
     ports:
       - "8080:8080"
+    volumes:
+      - backend-data:/app/data
   frontend:
     build: ./src/frontend
     ports:
       - "5173:5173"
     depends_on:
       - backend
+
+volumes:
+  backend-data:
