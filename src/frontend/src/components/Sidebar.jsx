@@ -9,6 +9,7 @@ const linksByRole = {
     [ROLES.CUSTOMER]: [
         { to: "/", label: "Dashboard", end: true },
         { to: "/cart", label: "Cart" },
+        { to: "/my-orders", label: "My Orders" },
     ],
     [ROLES.RESTAURANT]: [
         { to: "/dashboard", label: "Dashboard", end: true },

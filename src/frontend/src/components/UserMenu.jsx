@@ -1,6 +1,5 @@
 import './UserMenu.css'
 import { useState, useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../app/AuthContext'
 
@@ -48,11 +47,6 @@ function UserMenu() {
             {open && (
                 <div className="user-menu-dropdown" role="menu">
                     <p>{user?.username}</p>
-                    {user?.accountType === 'CUSTOMER' && (
-                        <Link to="/my-orders" role="menuitem" onClick={() => setOpen(false)}>
-                            My Orders
-                        </Link>
-                    )}
                     {/* <Link to="/profile" onClick={() => setOpen(false)}>Profile</Link>
                     <Link to="/settings" onClick={() => setOpen(false)}>Settings</Link>
                     <hr />
