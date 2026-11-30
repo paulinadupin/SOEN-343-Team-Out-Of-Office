@@ -4,7 +4,7 @@ x-demo:
 
 services:
   web:
-    image: ghcr.io/paulinadupin/soen-343-team-out-of-office-frontend:placeholder
+    image: ghcr.io/paulinadupin/soen-343-team-out-of-office-frontend:3ad05197a7d2af9d3aede859f5717c2e9882af05
     depends_on:
       backend:
         condition: service_healthy
@@ -15,7 +15,7 @@ services:
       retries: 10
 
   backend:
-    image: ghcr.io/paulinadupin/soen-343-team-out-of-office-backend:placeholder
+    image: ghcr.io/paulinadupin/soen-343-team-out-of-office-backend:3ad05197a7d2af9d3aede859f5717c2e9882af05
     environment:
       SERVER_FORWARD_HEADERS_STRATEGY: framework
       SPRING_DATASOURCE_URL: jdbc:h2:file:./data/accounts;DB_CLOSE_ON_EXIT=FALSE
