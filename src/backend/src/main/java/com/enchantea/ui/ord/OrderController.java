@@ -163,7 +163,7 @@ public class OrderController {
         CurrentUser user = currentUser(servletRequest);
         return SERVICE.allOrders().stream()
                 .filter(order -> canViewOrder(user, order))
-                .map(OrderController::toView).toList();
+                .map(this::toView).toList();
     }
 
     @GetMapping("/customer")
