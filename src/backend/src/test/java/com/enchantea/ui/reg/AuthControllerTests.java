@@ -42,10 +42,29 @@ class AuthControllerTests {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"username":"http-casey","password":"password123","accountType":"OPERATOR"}
+                                {"username":"http-casey","password":"password123","accountType":"OPERATOR",
+                                 "operatorRegistrationPassword":"smoothoperator!"}
                                 """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.accountType").value("OPERATOR"));
+    }
+
+    @Test
+    void operatorRegistrationRequiresTheCorrectRegistrationPassword() throws Exception {
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"http-no-code","password":"password123","accountType":"OPERATOR"}
+                                """))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"username":"http-wrong-code","password":"password123","accountType":"OPERATOR",
+                                 "operatorRegistrationPassword":"wrong-password"}
+                                """))
+                .andExpect(status().isForbidden());
     }
 
     @Test
@@ -97,7 +116,8 @@ class AuthControllerTests {
         mockMvc.perform(post("/api/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"username":"http-dupe","password":"password123","accountType":"OPERATOR"}
+                                {"username":"http-dupe","password":"password123","accountType":"OPERATOR",
+                                 "operatorRegistrationPassword":"smoothoperator!"}
                                 """))
                 .andExpect(status().isConflict());
     }
@@ -181,7 +201,8 @@ class AuthControllerTests {
     private void register(String username) throws Exception {
         mockMvc.perform(post("/api/auth/register")
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\":\"%s\",\"password\":\"password123\",\"accountType\":\"OPERATOR\"}"
+                .content(("{\"username\":\"%s\",\"password\":\"password123\",\"accountType\":\"OPERATOR\","
+                        + "\"operatorRegistrationPassword\":\"smoothoperator!\"}")
                         .formatted(username)));
     }
 

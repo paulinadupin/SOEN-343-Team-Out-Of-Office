@@ -32,3 +32,6 @@ Additionally, AI was used to help send the promo code's input  from the user in 
 For general cleanup, AI was used to help clean the styling of the app, making it more polished. It was also used to fix bugs that appeared in previous iterations such as adding the connection to the backend so that the operator can modify a restaurant's status.
 
 AI was also used to fix a window-resizing layout bug, add missing keyboard-focus states, redesign the Login/Register pages and debug console into cleaner card-based UI, and diagnose a CORS/port-conflict issue between the local dev servers and stale Docker containers.
+
+## Enhancements
+AI was used to add all of the missing restaurant behaviour (modifying menu, pause/open restaurant, mark items as sold out, giving a reason for rejecting an order), all of the missing customer behaviour (customer cancelling an order, see status of their order, customer can see order history and charges) and for adding a password to be able to create an operator account.

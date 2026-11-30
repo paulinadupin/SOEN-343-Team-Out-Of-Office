@@ -63,7 +63,7 @@ public class JpaOrderRepository implements OrderRepository {
                 .toList();
         PersistedCharge charge = order.charge() == null ? null : new PersistedCharge(
                 order.charge().subtotal(), order.charge().deliveryFee(),
-                order.charge().serviceFee(), order.charge().smallOrderSurcharge());
+                order.charge().serviceFee(), order.charge().smallOrderSurcharge(), order.charge().discount());
         return new PersistedOrder(
                 order.id(), order.customerId(), order.restaurantId(), order.placedAt(),
                 order.closedAt(), order.deliveredAt(), order.courierId(), order.rejectionReason(),
@@ -77,7 +77,8 @@ public class JpaOrderRepository implements OrderRepository {
         Charge charge = order.charge() == null ? null : new Charge(
                 order.charge().subtotal(),
                 new Fees(order.charge().deliveryFee(), order.charge().serviceFee(),
-                        order.charge().smallOrderSurcharge()));
+                        order.charge().smallOrderSurcharge()),
+                order.charge().discount());
         return Order.rehydrate(
                 order.id(), order.customerId(), order.restaurantId(), lines, order.placedAt(),
                 order.status(), order.closedAt(), order.deliveredAt(), order.courierId(),

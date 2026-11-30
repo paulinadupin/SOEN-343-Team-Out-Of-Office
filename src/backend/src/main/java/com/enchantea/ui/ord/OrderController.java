@@ -4,6 +4,8 @@ import com.enchantea.application.reg.AccountFacade;
 import com.enchantea.application.ord.OrderApplicationService;
 import com.enchantea.application.ord.OrderCommands;
 import com.enchantea.application.ord.contracts.CurrentUser;
+import com.enchantea.application.prc.OrderSummary;
+import com.enchantea.application.prc.OrderSummaryService;
 import com.enchantea.domain.ord.Order;
 import com.enchantea.domain.ord.OrderStatus;
 import com.enchantea.domain.prc.Charge;
@@ -12,6 +14,7 @@ import com.enchantea.domain.reg.Restaurant;
 import com.enchantea.domain.reg.User;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -23,12 +26,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
+    private static final Set<OrderStatus> CLOSED_STATUSES = Set.of(
+            OrderStatus.DELIVERED, OrderStatus.REFUNDED,
+            OrderStatus.REJECTED, OrderStatus.CANCELLED);
+
     private final OrderApplicationService SERVICE;
     private final AccountFacade ACCOUNT_FACADE;
+    private final OrderSummaryService SUMMARIES;
 
-    public OrderController(OrderApplicationService SERVICE, AccountFacade ACCOUNT_FACADE) {
+    public OrderController(
+            OrderApplicationService SERVICE,
+            AccountFacade ACCOUNT_FACADE,
+            OrderSummaryService SUMMARIES) {
         this.SERVICE = SERVICE;
         this.ACCOUNT_FACADE = ACCOUNT_FACADE;
+        this.SUMMARIES = SUMMARIES;
     }
 
     @PostMapping
@@ -107,7 +119,7 @@ public class OrderController {
                         && order.status() != OrderStatus.CANCELLED
                         && order.status() != OrderStatus.DELIVERED
                         && order.status() != OrderStatus.REFUNDED)
-                .map(OrderController::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -116,7 +128,7 @@ public class OrderController {
         requireOperator(servletRequest);
         return SERVICE.allOrders().stream()
                 .filter(order -> order.status() == OrderStatus.REJECTED)
-                .map(OrderController::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -125,7 +137,7 @@ public class OrderController {
         requireOperator(servletRequest);
         return SERVICE.allOrders().stream()
                 .filter(order -> order.status() == OrderStatus.CANCELLED)
-                .map(OrderController::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -134,20 +146,37 @@ public class OrderController {
         requireOperator(servletRequest);
         return SERVICE.allOrders().stream()
                 .filter(order -> order.status() == OrderStatus.DELIVERED)
-                .map(OrderController::toView)
+                .map(this::toView)
                 .toList();
     }
 
     @GetMapping("/{id}")
     public OrderView get(@PathVariable String id, HttpServletRequest servletRequest) {
-        currentUser(servletRequest);
-        return toView(SERVICE.get(id));
+        CurrentUser user = currentUser(servletRequest);
+        Order order = SERVICE.get(id);
+        requireCanViewOrder(user, order);
+        return toView(order);
     }
 
     @GetMapping
     public List<OrderView> all(HttpServletRequest servletRequest) {
-        currentUser(servletRequest);
-        return SERVICE.allOrders().stream().map(OrderController::toView).toList();
+        CurrentUser user = currentUser(servletRequest);
+        return SERVICE.allOrders().stream()
+                .filter(order -> canViewOrder(user, order))
+                .map(this::toView).toList();
+    }
+
+    @GetMapping("/customer")
+    public List<CustomerOrderView> customerOrders(HttpServletRequest servletRequest) {
+        CurrentUser user = currentUser(servletRequest);
+        if (user.role() != AccountType.CUSTOMER) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "Customer account required");
+        }
+        return SERVICE.ordersForCustomer(user.id()).stream()
+                .filter(order -> !CLOSED_STATUSES.contains(order.status()))
+                .map(this::toCustomerOrderView)
+                .toList();
     }
 
     @GetMapping("/restaurant")
@@ -158,7 +187,7 @@ public class OrderController {
                     org.springframework.http.HttpStatus.FORBIDDEN, "Restaurant account required");
         }
         return SERVICE.ordersForRestaurant(user.restaurantId()).stream()
-                .map(OrderController::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -183,6 +212,22 @@ public class OrderController {
         }
     }
 
+    private void requireCanViewOrder(CurrentUser user, Order order) {
+        if (!canViewOrder(user, order)) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.FORBIDDEN, "This order is not available to this account");
+        }
+    }
+
+    private boolean canViewOrder(CurrentUser user, Order order) {
+        return switch (user.role()) {
+            case OPERATOR -> true;
+            case RESTAURANT -> user.restaurantId() != null && user.restaurantId().equals(order.restaurantId());
+            case CUSTOMER -> user.id().equals(order.customerId());
+            case COURIER -> user.id().equals(order.courierId());
+        };
+    }
+
     private CurrentUser currentUser(HttpServletRequest servletRequest) {
         User user = ACCOUNT_FACADE.requireLoggedIn(servletRequest.getSession(false));
         AccountType accountType = user.getAccountType();
@@ -194,14 +239,21 @@ public class OrderController {
         return new OrderCommands.OrderAction(id, request.reason());
     }
 
-    private static OrderView toView(Order order) {
-        List<LineView> lines = order.lines().stream()
-                .map(line -> new LineView(line.itemId(), line.quantity(), line.unitPrice()))
+    private OrderView toView(Order order) {
+        List<LineView> lines = SUMMARIES.build(order).lines().stream()
+                .map(line -> new LineView(line.itemId(), line.name(), line.quantity(), line.unitPrice()))
                 .toList();
         return new OrderView(
                 order.id(), order.customerId(), order.restaurantId(), lines,
                 order.total(), order.status(), order.placedAt(), order.closedAt(),
                 order.rejectionReason(), toChargeView(order.charge()));
+    }
+
+    private CustomerOrderView toCustomerOrderView(Order order) {
+        OrderSummary summary = SUMMARIES.build(order);
+        return new CustomerOrderView(
+                summary.orderId(), summary.restaurantName(), summary.lines(),
+                summary.finalStatus(), summary.placedAt(), toChargeView(summary.charge()));
     }
 
     private static ChargeView toChargeView(Charge charge) {
@@ -220,7 +272,7 @@ public class OrderController {
 
     public record ActionRequest(String reason) { }
 
-    public record LineView(String itemId, int quantity, double unitPrice) { }
+    public record LineView(String itemId, String name, int quantity, double unitPrice) { }
 
     public record ChargeView(
             double subtotal,
@@ -240,5 +292,13 @@ public class OrderController {
             Instant placedAt,
             Instant closedAt,
             String rejectionReason,
+            ChargeView charge) { }
+
+    public record CustomerOrderView(
+            String id,
+            String restaurantName,
+            List<OrderSummary.Line> lines,
+            OrderStatus status,
+            Instant placedAt,
             ChargeView charge) { }
 }

@@ -2,6 +2,7 @@ import './Dashboard.css'
 import RestaurantProfile from '../../components/RestaurantProfile'
 import Map from '../../components/Map'
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useAuth } from '../../app/AuthContext';
 import { useNavigate, useLocation } from 'react-router-dom'
 import { getCustomerMap, getRestaurants } from '../../app/api'
@@ -13,7 +14,7 @@ function CustomerDashboard() {
     const [loading, setLoading] = useState(true);
     const [restaurants, setRestaurants] = useState([]);
     const [error, setError] = useState(null);
-    const [orderPlaced, setOrderPlaced] = useState(false);
+    const orderPlaced = Boolean(location.state?.orderPlaced);
     const {user} = useAuth();
     
 
@@ -31,19 +32,14 @@ function CustomerDashboard() {
     },[]);
 
     useEffect(() => {
-        // If there is no order placed
-        if(!location.state?.orderPlaced) return;
-        
-        setOrderPlaced(true);
+        if (!orderPlaced) return;
 
         const timeout = setTimeout(() => {
-            setOrderPlaced(false);
-            //Prevent the popup from appearing again
             navigate("/", {replace: true, state: null});
         },1500);
 
         return () => clearTimeout(timeout);
-    }, [location.state, navigate]);
+    }, [orderPlaced, navigate]);
 
     return (
         <div className="dashboard">
@@ -56,9 +52,7 @@ function CustomerDashboard() {
                     <RestaurantProfile
                         key={restaurant.userId}
                         name={restaurant.name}
-                        address={restaurant.position
-                            ? `${restaurant.position.lat}, ${restaurant.position.lng}`
-                            : 'Location unavailable'}
+                        position={restaurant.position}
                         status={restaurant.status}
                         onClick={() => navigate(`/restaurants/${restaurant.userId}`)}
                     />
@@ -75,7 +69,10 @@ function CustomerDashboard() {
                     />
                 </div>
             )}
-            {orderPlaced && <span className="order-placed" role="status">Order Placed!</span>}
+            {orderPlaced && createPortal(
+                <span className="order-placed" role="status">Order Placed!</span>,
+                document.body
+            )}
         </div>
     )
 }

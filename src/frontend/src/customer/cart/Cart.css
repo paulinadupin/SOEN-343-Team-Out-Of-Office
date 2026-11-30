@@ -19,7 +19,7 @@
 
     &.header {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 100px 120px;
+        grid-template-columns: minmax(0, 1fr) 64px 88px 72px;
         gap: 16px;
         padding: 0 12px 12px;
         border-bottom: 1px solid var(--border-color-strong);
@@ -79,6 +79,11 @@
         width: 100%;
         margin: 16px 0;
     }
+}
+
+.cart button.cart-item-remove {
+    font-size: var(--font-size-small);
+    padding: 0 8px;
 }
 
 .receipt-divider {

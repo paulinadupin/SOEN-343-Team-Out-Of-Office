@@ -87,8 +87,30 @@ export async function getRestaurantMenu(restaurantId) {
   return request(`/api/restaurants/${encodeURIComponent(restaurantId)}/menu`);
 }
 
+export async function publishRestaurantMenu(restaurantId, items) {
+  return request(`/api/restaurants/${encodeURIComponent(restaurantId)}/menu`, {
+    method: "PUT",
+    body: JSON.stringify({ items }),
+  });
+}
+
+export async function updateMenuItemStatus(restaurantId, itemId, status) {
+  return request(`/api/restaurants/${encodeURIComponent(restaurantId)}/menu/${encodeURIComponent(itemId)}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+}
+
 export async function getRestaurantOrders() {
   return request("/api/orders/restaurant");
+}
+
+export async function getCustomerOrders() {
+  return request("/api/orders/customer");
+}
+
+export async function getOrderHistory() {
+  return request("/api/orders/history");
 }
 
 export async function getRestaurantMap() {
@@ -162,6 +184,10 @@ export async function logout() {
 
 export async function getCourierState(){
   return request("/api/courier/assignment");
+}
+
+export async function getCourierDashboard() {
+  return request("/api/courier/dashboard");
 }
 
 export async function acceptOffer(){

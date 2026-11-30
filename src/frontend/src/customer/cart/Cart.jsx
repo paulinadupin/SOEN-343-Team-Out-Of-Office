@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 
 function Cart() {
     const navigate = useNavigate();
-    const { items, itemCount, clearCart } = useCart();
+    const { items, itemCount, removeItem, clearCart } = useCart();
     const [error, setError] = useState(null);
     const [placingOrder, setPlacingOrder] = useState(false);
     const [restaurantStatus, setRestaurantStatus] = useState(null);
@@ -144,9 +144,10 @@ function Cart() {
                         <span>Item</span>
                         <span>Quantity</span>
                         <span>Price</span>
+                        <span aria-hidden="true"></span>
                     </div>
                     {items.map((item) => (
-                        <CartItem key={item.name} item={item} />
+                        <CartItem key={item.name} item={item} onRemove={() => removeItem(item)} />
                     ))}
                     <p className="receipt-note">Items: {itemCount}</p>
 

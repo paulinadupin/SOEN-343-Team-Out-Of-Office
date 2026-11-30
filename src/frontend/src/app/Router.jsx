@@ -5,6 +5,7 @@ import { Login } from "../components/Login";
 import { ROLES } from "./roles";
 import RestaurantDashboard from "../restaurant/dashboard/RestaurantDashboard";
 import CustomerDashboard from "../customer/dashboard/CustomerDashboard";
+import CustomerOrders from "../customer/orders/CustomerOrders";
 import Cart from "../customer/cart/Cart";
 import OrdersPage from "../restaurant/orders/OrdersPage";
 import Browse from "../customer/browse/Browse";
@@ -30,6 +31,7 @@ export function AppRouter() {
 
           <Route element={<ProtectedRoute role={ROLES.CUSTOMER} />}>
             <Route path="/" element={<CustomerDashboard />} />
+            <Route path="/my-orders" element={<CustomerOrders />} />
             <Route path="/restaurants/:restaurantId" element={<Browse />} />
             <Route path="/cart" element={<Cart />} />
           </Route>
