@@ -1,6 +1,7 @@
 package com.enchantea.ui.dlv;
 
 import com.enchantea.application.dlv.CourierDutyService;
+import com.enchantea.application.dlv.CourierDashboardService;
 import com.enchantea.application.dlv.DispatchService;
 import com.enchantea.application.ord.OrderApplicationService;
 import com.enchantea.application.reg.AccountFacade;
@@ -33,6 +34,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class CourierController {
     private final AccountFacade ACCOUNT_FACADE;
     private final CourierDutyService COURIER_DUTY_SERVICE;
+    private final CourierDashboardService COURIER_DASHBOARD_SERVICE;
     private final OrderApplicationService ORDER_APPLICATION_SERVICE;
     private final UserRepository USER_REPOSITORY;
     private final DispatchService DISPATCH_SERVICE;
@@ -40,12 +42,14 @@ public class CourierController {
     public CourierController(
             AccountFacade accountFacade,
             CourierDutyService courierDutyService,
+            CourierDashboardService courierDashboardService,
             OrderApplicationService orderApplicationService,
             UserRepository userRepository,
             DispatchService dispatchService) {
 
         this.ACCOUNT_FACADE = accountFacade;
         this.COURIER_DUTY_SERVICE = courierDutyService;
+        this.COURIER_DASHBOARD_SERVICE = courierDashboardService;
         this.ORDER_APPLICATION_SERVICE = orderApplicationService;
         this.USER_REPOSITORY = userRepository;
         this.DISPATCH_SERVICE = dispatchService;
@@ -54,6 +58,16 @@ public class CourierController {
     @GetMapping("/assignment")
     public CourierView state(HttpServletRequest request) {
         return viewFor(currentCourierId(request));
+    }
+
+    @GetMapping("/dashboard")
+    public CourierDashboardService.Metrics dashboard(HttpServletRequest request) {
+        Long courierId = currentCourierId(request);
+        User user = ACCOUNT_FACADE.findById(courierId);
+        if (!(user instanceof Courier courier)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Courier account required");
+        }
+        return COURIER_DASHBOARD_SERVICE.metricsFor(courier);
     }
 
     @PostMapping("/online")
