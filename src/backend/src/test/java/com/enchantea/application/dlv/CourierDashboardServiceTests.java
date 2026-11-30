@@ -28,17 +28,20 @@ class CourierDashboardServiceTests {
 
     @Test
     void metricsUseTodaysCourierDeliveriesAndAcceptedAssignment() {
-        Instant today = Instant.now();
+        ZoneId zone = ZoneId.systemDefault();
+        Instant today = LocalDate.now(zone).atTime(12, 0).atZone(zone).toInstant();
         Instant yesterday = LocalDate.now().minusDays(1)
-                .atStartOfDay(ZoneId.systemDefault())
+                .atStartOfDay(zone)
                 .toInstant();
         when(orders.ordersForCourier(COURIER_ID)).thenReturn(List.of(
                 order("today", today, OrderStatus.DELIVERED, 2.99),
                 order("yesterday", yesterday, OrderStatus.DELIVERED, 2.99),
                 order("not-delivered", null, OrderStatus.PICKED_UP, 2.99)));
 
-        Courier courier = new Courier("courier", "hash", CourierStatus.CARRYING, null);
-        courier.setAssignment(new Assignment(AssignmentStatus.ACCEPTED, "active-order", Instant.now()));
+        Courier courier = mock(Courier.class);
+        when(courier.getUserId()).thenReturn(COURIER_ID);
+        when(courier.getAssignment())
+                .thenReturn(new Assignment(AssignmentStatus.ACCEPTED, "active-order", Instant.now()));
 
         CourierDashboardService.Metrics metrics = service.metricsFor(courier);
 
