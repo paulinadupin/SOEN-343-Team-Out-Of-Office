@@ -22,7 +22,7 @@ The server runs on http://localhost:8080
 
 ### Seeded Accounts
 
-One account per role is seeded automatically every time the backend starts (see table below). The usernames and shared demo password are configured in application.properties. Existing accounts with these usernames are left unchanged, so restarting never creates duplicates. Do not use these credentials for a public deployment.
+One account per role is seeded automatically every time the backend starts (see table below). The usernames and shared demo password can be configured with environment variables; the Docker Compose demo sets the values shown here. Existing accounts with these usernames are left unchanged, so restarting never creates duplicates. These credentials are for the demo only.
 
 | Role | Username | Password |
 |---|---|---|
@@ -65,9 +65,9 @@ and `accountType`, but never the password or its hash.
 
 Use `POST /api/auth/login` with `username` and `password` to log in, and
 `POST /api/auth/logout` to end the session. Browser requests from the frontend
-should use `credentials: "include"` so the session cookie is sent; the backend
-allows the Vite origin `http://localhost:5173` by default. Set
-`APP_CORS_ALLOWED_ORIGIN` to change it.
+use `credentials: "include"` so the session cookie is sent. Vite proxies `/api`
+to the backend during development, and production nginx serves the frontend and
+proxies `/api` from the same origin.
 
 An operator account can only be created using a special password.
 
