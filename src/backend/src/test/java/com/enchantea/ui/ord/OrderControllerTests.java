@@ -93,7 +93,8 @@ class OrderControllerTests {
 
         mockMvc.perform(get("/api/orders/restaurant").session(restaurantSession))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].restaurantId").value(restaurantId.intValue()));
+                .andExpect(jsonPath("$[0].restaurantId").value(restaurantId.intValue()))
+                .andExpect(jsonPath("$[0].lines[0].name").value("Classic Milk Tea"));
     }
 
     @Test

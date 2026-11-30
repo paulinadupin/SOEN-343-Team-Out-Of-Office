@@ -186,6 +186,10 @@ export async function getCourierState(){
   return request("/api/courier/assignment");
 }
 
+export async function getCourierDashboard() {
+  return request("/api/courier/dashboard");
+}
+
 export async function acceptOffer(){
   return request("/api/courier/offer/accept",{method:"POST"});
 }
