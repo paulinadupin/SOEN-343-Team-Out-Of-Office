@@ -119,7 +119,7 @@ public class OrderController {
                         && order.status() != OrderStatus.CANCELLED
                         && order.status() != OrderStatus.DELIVERED
                         && order.status() != OrderStatus.REFUNDED)
-                .map(OrderController::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -128,7 +128,7 @@ public class OrderController {
         requireOperator(servletRequest);
         return SERVICE.allOrders().stream()
                 .filter(order -> order.status() == OrderStatus.REJECTED)
-                .map(OrderController::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -137,7 +137,7 @@ public class OrderController {
         requireOperator(servletRequest);
         return SERVICE.allOrders().stream()
                 .filter(order -> order.status() == OrderStatus.CANCELLED)
-                .map(OrderController::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -146,7 +146,7 @@ public class OrderController {
         requireOperator(servletRequest);
         return SERVICE.allOrders().stream()
                 .filter(order -> order.status() == OrderStatus.DELIVERED)
-                .map(OrderController::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -187,7 +187,7 @@ public class OrderController {
                     org.springframework.http.HttpStatus.FORBIDDEN, "Restaurant account required");
         }
         return SERVICE.ordersForRestaurant(user.restaurantId()).stream()
-                .map(OrderController::toView)
+                .map(this::toView)
                 .toList();
     }
 
@@ -239,9 +239,9 @@ public class OrderController {
         return new OrderCommands.OrderAction(id, request.reason());
     }
 
-    private static OrderView toView(Order order) {
-        List<LineView> lines = order.lines().stream()
-                .map(line -> new LineView(line.itemId(), line.quantity(), line.unitPrice()))
+    private OrderView toView(Order order) {
+        List<LineView> lines = SUMMARIES.build(order).lines().stream()
+                .map(line -> new LineView(line.itemId(), line.name(), line.quantity(), line.unitPrice()))
                 .toList();
         return new OrderView(
                 order.id(), order.customerId(), order.restaurantId(), lines,
@@ -272,7 +272,7 @@ public class OrderController {
 
     public record ActionRequest(String reason) { }
 
-    public record LineView(String itemId, int quantity, double unitPrice) { }
+    public record LineView(String itemId, String name, int quantity, double unitPrice) { }
 
     public record ChargeView(
             double subtotal,
