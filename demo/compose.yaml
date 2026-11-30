@@ -1,0 +1,42 @@
+x-demo:
+  web: web
+  port: 80
+
+services:
+  web:
+    image: ghcr.io/paulinadupin/soen-343-team-out-of-office-frontend:placeholder
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/ || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    image: ghcr.io/paulinadupin/soen-343-team-out-of-office-backend:placeholder
+    environment:
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      SPRING_DATASOURCE_URL: jdbc:h2:file:./data/accounts;DB_CLOSE_ON_EXIT=FALSE
+      SPRING_DATASOURCE_USERNAME: sa
+      SPRING_DATASOURCE_PASSWORD: ""
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      DEMO_ACCOUNTS_PASSWORD: pass1234
+      OPERATOR_REGISTRATION_PASSWORD: smoothoperator!
+      DEMO_CUSTOMER_USERNAME: customer
+      DEMO_RESTAURANT_USERNAME: restaurant
+      DEMO_COURIER_USERNAME: courier
+      DEMO_OPERATOR_USERNAME: operator
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50
+    volumes:
+      - backend-data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8080'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+volumes:
+  backend-data:
